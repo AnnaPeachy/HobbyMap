@@ -1,0 +1,728 @@
+:root {
+  /* Основные фирменные цвета HobbyMap. */
+  --background: #ffffff;
+  --foreground: #2b2a36;
+  --primary: #bf99fa;
+  --secondary: #f5aaf1;
+
+  /* Дополнительные цвета для интерфейса. */
+  --text-secondary: #706b79;
+  --surface: #f8f6fa;
+  --border: #e7e1ed;
+  --error: #b42318;
+  --error-background: #feecec;
+  --success: #237a4b;
+
+  /* ЛР № 4: задаём предел ширины и гибкие отступы страниц HobbyMap. */
+  --page-max: 75rem;
+  --page-inline: clamp(1rem, 4vw, 2.5rem);
+}
+
+
+/* Определяет базовое оформление страниц, карточек, ссылок и
+состояния фокуса. */
+/* Включаем предсказуемый расчёт размеров элементов. */
+/* Задаём общий фон и предсказуемый расчёт размеров. */
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--background);
+}
+
+/* ЛР № 4: нижняя ширина соответствует минимальному viewport 320 CSS px. */
+body {
+  min-width: 20rem;
+  margin: 0;
+  color: var(--foreground);
+  background: var(--background);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* ЛР № 4: ограничиваем ширину контента и плавно меняем отступы. */
+main {
+  width: min(var(--page-max), 100%);
+  margin-inline: auto;
+  padding: clamp(2rem, 6vw, 4rem) var(--page-inline);
+}
+
+/* ЛР № 4: медиаэлементы не должны расширять страницу за контейнер. */
+img,
+svg,
+video,
+canvas {
+  max-width: 100%;
+}
+
+/* ЛР № 4: единый видимый фокус для клавиатурной навигации. */
+:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 3px;
+}
+
+header,
+section {
+ margin-bottom: 32px;
+}
+h1 {
+ margin: 0 0 16px;
+ font-size: clamp(1.9rem, 5vw, 3rem);
+ line-height: 1.15;
+ text-wrap: balance;
+}
+h2 {
+ margin-bottom: 16px;
+}
+p,
+li {
+ line-height: 1.6;
+}
+.eyebrow {
+ margin-bottom: 8px;
+ font-weight: 700;
+ text-transform: uppercase;
+}
+
+
+/* Основной стиль кнопок интерфейса. */
+button {
+  width: fit-content;
+  padding: 12px 18px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--foreground);
+  color: #ffffff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+button:hover {
+  background: #484653;
+}
+
+/* Фокус кнопки при навигации с клавиатуры. */
+button:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 3px;
+}
+
+/* Общая структура форм входа и регистрации. */
+form {
+  display: grid;
+  gap: 20px;
+  max-width: 520px;
+}
+
+/* Каждый элемент формы: подпись, поле и возможная ошибка. */
+form > div {
+  display: grid;
+  gap: 8px;
+}
+
+/* Подписи полей. */
+label {
+  color: var(--foreground);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Поля ввода текста, email и пароля. */
+input {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--background);
+  color: var(--foreground);
+  font: inherit;
+}
+
+/* Выделяем поле, когда пользователь с ним работает. */
+input:focus {
+  border-color: var(--primary);
+  outline: 3px solid rgba(191, 153, 250, 0.25);
+}
+
+/* Не позволяем полям становиться шире контейнера. */
+input {
+  min-width: 0;
+}
+
+
+/* Шапка: светлая, минималистичная, без тяжёлой тени. */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: 80px;
+  padding: 16px 40px;
+  background: var(--background);
+  border-bottom: 1px solid var(--border);
+}
+
+/* Название HobbyMap слева. */
+.brand {
+  flex-shrink: 0;
+  color: var(--foreground);
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.8px;
+  text-decoration: none;
+}
+
+/* Список пунктов навигации. */
+.nav-list {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Общий вид ссылок. */
+.nav-link {
+  display: inline-block;
+  padding: 10px 14px;
+  border-radius: 12px;
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* Подсветка при наведении. */
+.nav-link:hover {
+  background: var(--surface);
+  color: var(--foreground);
+}
+
+/* Активная страница. */
+.nav-link[aria-current="page"] {
+  background: var(--primary);
+  color: var(--surface);
+  font-weight: 700;
+}
+
+/* Блок пользователя после входа. */
+.auth-summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+  color: var(--foreground);
+  font-size: 14px;
+}
+
+/* Ссылка для гостя. */
+.login-link {
+  flex-shrink: 0;
+  padding: 11px 18px;
+  border-radius: 12px;
+  background: var(--foreground);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.2s ease;
+}
+
+.login-link:hover {
+  background: #484653;
+}
+
+/* Видимый фокус для навигации с клавиатуры. */
+.brand:focus-visible,
+.nav-link:focus-visible,
+.login-link:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 3px;
+}
+
+
+/* Сетка карточек каталога мастер-классов. */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 20px;
+}
+
+/* Карточка отдельного мастер-класса. */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--background);
+  color: var(--foreground);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* Заголовок карточки. */
+.card h2 {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.3;
+}
+
+/* Описание и дополнительная информация. */
+.card p {
+  margin: 0;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+/* Мягкое выделение карточки при наведении. */
+/* ЛР № 4: декоративное наведение используем только с точным указателем. */
+@media (hover: hover) and (pointer: fine) {
+  .card:hover {
+    border-color: var(--primary);
+    box-shadow: 0 8px 24px rgba(43, 42, 54, 0.06);
+  }
+}
+
+
+/* Автоматически распределяем карточки по доступным колонкам. */
+.feature-list {
+ display: grid;
+ grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+ gap: 16px;
+}
+.feature-card {
+ padding: 20px;
+ border: 1px solid #d7d7d7;
+ border-radius: 12px;
+ background: #ffffff;
+}
+.feature-card h3 {
+ margin-top: 0;
+}
+.main-link {
+ display: inline-block;
+ font-weight: 700;
+ color: #134f9c;
+}
+/* Показываем заметный фокус при клавиатурной навигации. */
+.main-link:focus-visible {
+ outline: 3px solid #134f9c;
+}
+
+
+/* Сообщение об ошибке проверки формы. */
+.error-message,
+.form-error {
+  margin: 0;
+  padding: 12px 16px;
+  border: 1px solid var(--error);
+  border-radius: 8px;
+  background: var(--error-background);
+  color: var(--error);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* Предупреждение: авторизация работает только в демонстрационном режиме. */
+.demo-warning {
+  margin: 20px 0;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--primary);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+
+/* Общая область личного кабинета. */
+.cabinet-page {
+  width: min(760px, calc(100% - 32px));
+  margin: 40px auto;
+  padding: 32px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--background);
+}
+
+/* Заголовок личного кабинета. */
+.cabinet-page h1 {
+  margin: 0 0 24px;
+  color: var(--foreground);
+  font-size: 32px;
+  line-height: 1.3;
+}
+
+/* Текстовые пояснения в кабинете. */
+.cabinet-page p {
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+/* Данные пользователя: имя и электронная почта. */
+.profile-list {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 16px;
+  margin: 0 0 28px;
+  padding: 24px;
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+/* Названия полей профиля. */
+.profile-list dt {
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+/* Значения полей профиля. */
+.profile-list dd {
+  min-width: 0;
+  margin: 0;
+  color: var(--foreground);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* Ссылка на вход для гостя. */
+.cabinet-page a {
+  color: var(--foreground);
+  font-weight: 600;
+  text-decoration-color: var(--primary);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.cabinet-page a:hover {
+  color: var(--text-secondary);
+}
+
+
+/* ЛР № 3: стили для фотографий мастер-классов в каталоге. */
+.catalog-grid {
+  display: grid;
+  /* ЛР № 4: число колонок определяется свободным местом, без фиксированной ширины. */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 24px;
+}
+
+.workshop-image {
+  position: relative;
+  width: 100%;
+  /* Соотношение 4:3 удерживает одинаковую область для фото каждой карточки. */
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 16px;
+  margin-bottom: 16px;
+}
+
+.workshop-image-content {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.workshop-category {
+  color: #6f568f;
+  font-size: 14px;
+}
+
+/* ЛР № 3: карточка галереи ведёт себя как карточка каталога. */
+.gallery-card {
+  background: #ffffff;
+  color: #2b2a36;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s ease;
+}
+
+/* ЛР № 4: карточка не полагается на hover на сенсорных экранах. */
+@media (hover: hover) and (pointer: fine) {
+  .gallery-card:hover {
+    background: #ffffff;
+    border-color: var(--primary);
+    box-shadow: 0 8px 24px rgba(43, 42, 54, 0.06);
+  }
+
+  .gallery-card:hover .gallery-card-arrow {
+    transform: translateX(4px);
+  }
+}
+
+.gallery-card:focus-visible {
+  outline: 3px solid #bf99fa;
+  outline-offset: 3px;
+}
+
+/* ЛР № 3: блок с результатом выбора карточки. */
+.selected-workshop {
+  grid-column: 1 / -1;
+  padding: 20px;
+  background: #f8f6fa;
+  border-radius: 16px;
+}
+
+
+/* ЛР № 3: затемнённый фон модального окна. */
+.photo-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* ЛР № 4: отступ overlay плавно уменьшается на узком viewport. */
+  padding: clamp(8px, 3vw, 24px);
+  background: rgb(43 42 54 / 65%);
+  overflow-y: auto;
+}
+
+/* ЛР № 4: окно ограничено шириной и динамической высотой viewport. */
+.photo-modal {
+  position: relative;
+  width: min(42.5rem, 100%);
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 28px;
+  border-radius: 24px;
+  background: #ffffff;
+  color: #2b2a36;
+}
+
+/* ЛР № 4: используем динамическую высоту, если браузер её поддерживает. */
+@supports (height: 100dvh) {
+  .photo-modal {
+    max-height: calc(100dvh - clamp(16px, 6vw, 48px));
+  }
+}
+
+/* ЛР № 3: минималистичная кнопка закрытия модального окна. */
+.photo-modal-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 2;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  margin: 0;
+
+  border: none;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #bf99fa;
+
+  font-size: 28px;
+  line-height: 1;
+  cursor: pointer;
+
+  transition: none;
+}
+
+/* ЛР № 3: при наведении кнопка не меняет оформление. */
+.photo-modal-close:hover,
+.photo-modal-close:active {
+  background: #ffffff;
+  color: #bf99fa;
+  border: none;
+  box-shadow: none;
+}
+
+/* ЛР № 3: изображение в модальном окне. */
+.photo-modal-image {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 16px;
+  margin-bottom: 20px;
+}
+
+.photo-modal-image-content {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ЛР № 3: видимый фокус на интерактивных элементах. */
+.photo-modal button:focus-visible,
+.photo-modal-overlay button:focus-visible {
+  outline: 3px solid #bf99fa;
+  outline-offset: 3px;
+}
+
+/* ЛР № 4: содержимое диалога переносится и остаётся читаемым на телефоне. */
+.photo-modal p,
+.photo-modal h2,
+.photo-modal strong {
+  overflow-wrap: anywhere;
+}
+
+.favorite-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.favorite-button {
+  max-width: 100%;
+  white-space: normal;
+}
+
+@media (max-width: 40rem) {
+  .photo-modal-overlay {
+    padding: 8px;
+  }
+
+  .photo-modal {
+    max-height: calc(100vh - 16px);
+    padding: 16px;
+    border-radius: 16px;
+  }
+
+  .photo-modal-image {
+    margin-bottom: 16px;
+  }
+
+  .photo-modal-close {
+    top: 10px;
+    right: 10px;
+  }
+
+  @supports (height: 100dvh) {
+    .photo-modal {
+      max-height: calc(100dvh - 16px);
+    }
+  }
+}
+
+
+/* ЛР № 3: действия с избранным в модальном окне. */
+.favorite-actions {
+  margin-top: 24px;
+}
+
+.favorite-guest {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.favorite-guest p {
+  margin: 0;
+  color: #2b2a36;
+}
+
+/* ЛР № 3: фиолетовые кнопки с белым текстом. */
+.favorite-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 12px;
+  background: #bf99fa;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: none;
+}
+
+.favorite-button:hover,
+.favorite-button:active {
+  background: #bf99fa;
+  color: #ffffff;
+  border: none;
+  box-shadow: none;
+}
+
+.favorite-button:focus-visible {
+  outline: 3px solid #bf99fa;
+  outline-offset: 3px;
+}
+
+/* ЛР № 3: стрелка вместо текста в карточке галереи. */
+.gallery-card-arrow {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12px;
+  color: #bf99fa;
+  font-size: 28px;
+  line-height: 1;
+  transition: transform 0.2s ease;
+}
+
+
+
+/* ЛР № 3: оформление страницы с картой мастер-классов. */
+.workshops-map-section {
+  width: 100%;
+  margin-top: 28px;
+}
+
+.workshops-map {
+  width: 100%;
+  /* ЛР № 4: высота карты подстраивается в заданном диапазоне. */
+  height: clamp(28rem, 55vh, 36rem);
+  overflow: hidden;
+  border: 1px solid #e8e3ef;
+  border-radius: 24px;
+  background: #f7f4fb;
+}
+
+.map-caption {
+  margin-top: 12px;
+  color: #686575;
+  font-size: 14px;
+}
+
+.map-error {
+  padding: 16px;
+  border: 1px solid #e94b3c;
+  border-radius: 12px;
+  color: #e94b3c;
+  background: #fff;
+}
+
+/* ЛР № 4: уважаем системную настройку уменьшения движения. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (max-width: 600px) {
+  .workshops-map {
+    /* ЛР № 4: на телефоне карта ниже и имеет более компактные углы. */
+    height: clamp(24rem, 55vh, 28rem);
+    border-radius: 16px;
+  }
+}
