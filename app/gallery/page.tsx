@@ -1,5 +1,4 @@
 
-import { workshops } from "../data/workshops";
 import PlacesGallery from "./_components/PlacesGallery";
 
 // ЛР № 3: страница остаётся Server Component,
@@ -13,7 +12,7 @@ export default function GalleryPage() {
         по душе.
       </p>
 
-      <PlacesGallery workshops={workshops} />
+      <PlacesGallery />
     </main>
   );
 }

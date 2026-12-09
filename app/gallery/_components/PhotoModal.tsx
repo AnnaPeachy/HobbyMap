@@ -10,7 +10,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import type { RefObject } from "react";
-import type { Workshop } from "../../data/workshops";
+import type { WorkshopDTO } from "../../types/workshop-dto";
 
 // ЛР № 3: определяем готовность клиентского DOM без setState в эффекте.
 const subscribeToMount = () => () => {};
@@ -18,11 +18,13 @@ const getClientSnapshot = () => true;
 const getServerSnapshot = () => false;
 
 type PhotoModalProps = {
-  workshop: Workshop;
+  workshop: WorkshopDTO;
   onClose: () => void;
   returnFocusRef: RefObject<HTMLButtonElement | null>;
   isLoggedIn: boolean;
   isFavorite: boolean;
+  isFavoritePending: boolean;
+  favoriteError: string | null;
   onToggleFavorite: () => void;
 };
 
@@ -32,6 +34,8 @@ export default function PhotoModal({
   returnFocusRef,
   isLoggedIn,
   isFavorite,
+  isFavoritePending,
+  favoriteError,
   onToggleFavorite,
 }: PhotoModalProps) {
   // ЛР № 3: определяем, доступен ли DOM браузера после гидратации.
@@ -189,9 +193,12 @@ export default function PhotoModal({
               type="button"
               className="favorite-button"
               onClick={onToggleFavorite}
+              disabled={isFavoritePending}
               aria-pressed={isFavorite}
             >
-              {isFavorite
+              {isFavoritePending
+                ? "Сохранение…"
+                : isFavorite
                 ? "Убрать из избранного"
                 : "Добавить в избранное"}
             </button>
@@ -208,6 +215,11 @@ export default function PhotoModal({
                 Войти
               </Link>
             </div>
+          )}
+          {favoriteError && (
+            <p role="alert" aria-live="assertive">
+              {favoriteError}
+            </p>
           )}
         </div>
       </section>

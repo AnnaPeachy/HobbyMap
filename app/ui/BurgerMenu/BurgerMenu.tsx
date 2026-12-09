@@ -10,7 +10,7 @@ import {
   useState,
 } from "react";
 import type { KeyboardEvent } from "react";
-import { useDemoAuth } from "../../providers/DemoAuthProvider";
+import { useAuth } from "../../providers/AuthProvider";
 import styles from "./styles.module.css";
 
 // ЛР № 3: разделы приложения.
@@ -29,7 +29,7 @@ function isActive(pathname: string, href: string): boolean {
 
 export default function BurgerMenu() {
   const pathname = usePathname();
-  const { user, logout } = useDemoAuth();
+  const { user, status, logout } = useAuth();
 
   const [open, setOpen] = useState(false);
   const panelRef = useRef<HTMLElement>(null);
@@ -175,7 +175,9 @@ export default function BurgerMenu() {
 
             {/* ЛР № 3: действия для гостя и вошедшего пользователя. */}
             <div className={styles.authRow}>
-              {user ? (
+              {status === "loading" ? (
+                <span>Проверяем сессию…</span>
+              ) : user ? (
                 <>
                   <span className={styles.userName}>
                     Вы вошли как {user.name}
@@ -184,8 +186,14 @@ export default function BurgerMenu() {
                   <button
                     type="button"
                     className={styles.authButton}
-                    onClick={() => {
-                      logout();
+                    onClick={async () => {
+                      try {
+                        await logout();
+                      } catch {
+                        // Сообщаем об ошибке, не выдавая неуспешный выход за успешный.
+                        window.alert("Не удалось выйти. Попробуйте ещё раз.");
+                        return;
+                      }
                       closeMenu();
                     }}
                   >

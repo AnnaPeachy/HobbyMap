@@ -10,7 +10,8 @@
     "prisma:format": "prisma format",
     "prisma:validate": "prisma validate",
     "prisma:generate": "prisma generate",
-    "db:check": "tsx scripts/check-prisma.ts"
+    "db:check": "tsx scripts/check-prisma.ts",
+    "test:unit": "vitest run"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
@@ -33,6 +34,8 @@
     "eslint-config-next": "16.3.5",
     "prisma": "^6.19.2",
     "tsx": "^4.23.15",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vite-tsconfig-paths": "^6.1.1",
+    "vitest": "^3.2.7"
   }
 }

@@ -2,11 +2,20 @@
 "use client";
 
 import Link from "next/link";
-import { useDemoAuth } from "../providers/DemoAuthProvider";
+import { useAuth } from "../providers/AuthProvider";
 
 // Показываем личный кабинет в зависимости от состояния пользователя.
 export default function CabinetPage() {
-  const { user, logout } = useDemoAuth();
+  const { user, status, logout } = useAuth();
+
+  if (status === "loading") {
+    return (
+      <main className="cabinet-page">
+        <h1>Личный кабинет</h1>
+        <p>Проверяем сессию…</p>
+      </main>
+    );
+  }
 
   // Если пользователь не вошёл, показываем гостевой экран.
   if (!user) {

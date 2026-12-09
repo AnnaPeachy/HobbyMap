@@ -4,19 +4,20 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { useDemoAuth } from "../../providers/DemoAuthProvider";
+import { useAuth } from "../../providers/AuthProvider";
 
-// Обрабатываем учебный вход и переход в личный кабинет.
+// Обрабатываем вход и переход в галерею после успешной авторизации.
 export default function LoginPage() {
   const router = useRouter();
-  const { login } = useDemoAuth();
+  const { login } = useAuth();
 
   // Храним значения полей и текст ошибки в состоянии формы.
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     // Отменяем перезагрузку страницы при отправке формы.
     event.preventDefault();
     setError("");
@@ -27,20 +28,24 @@ export default function LoginPage() {
       return;
     }
 
-    // Создаём учебное состояние пользователя без проверки пароля сервером.
-    login(email.trim());
-
-    // После успешной учебной проверки открываем личный кабинет.
-    router.push("/cabinet");
+    setIsSubmitting(true);
+    try {
+      await login({ email: email.trim(), password });
+      router.push("/gallery");
+    } catch (requestError) {
+      setError(
+        requestError instanceof Error
+          ? requestError.message
+          : "Не удалось войти. Попробуйте ещё раз.",
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (
     <main className="form-page">
       <h1>Вход</h1>
-
-      <p className="demo-warning">
-        На данном этапе пароль не проверяется сервером и не сохраняется.
-      </p>
 
       <form className="auth-form" onSubmit={handleSubmit}>
         <label htmlFor="email">Email</label>
@@ -66,7 +71,9 @@ export default function LoginPage() {
 
         {error ? <p className="form-error">{error}</p> : null}
 
-        <button type="submit">Войти в личный кабинет</button>
+        <button type="submit" disabled={isSubmitting}>
+          {isSubmitting ? "Входим…" : "Войти в личный кабинет"}
+        </button>
       </form>
 
       <p>

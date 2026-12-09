@@ -4,12 +4,12 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { useDemoAuth } from "../../providers/DemoAuthProvider";
+import { useAuth } from "../../providers/AuthProvider";
 
-// Создаём учебного пользователя после проверки формы регистрации.
+// Отправляем данные формы регистрации в серверный API.
 export default function RegisterPage() {
   const router = useRouter();
-  const { register } = useDemoAuth();
+  const { register } = useAuth();
 
   // Храним значения полей и сообщение об ошибке.
   const [name, setName] = useState("");
@@ -17,8 +17,9 @@ export default function RegisterPage() {
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
   const [error, setError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     // Отменяем стандартную отправку формы с перезагрузкой страницы.
     event.preventDefault();
     setError("");
@@ -35,21 +36,29 @@ export default function RegisterPage() {
       return;
     }
 
-    // Создаём учебное состояние пользователя без записи в базу данных.
-    register(name, email.trim());
-
-    // После успешной проверки открываем личный кабинет.
-    router.push("/cabinet");
+    setIsSubmitting(true);
+    try {
+      await register({
+        name: name.trim(),
+        email: email.trim(),
+        password,
+        confirmPassword: confirmation,
+      });
+      router.push("/gallery");
+    } catch (requestError) {
+      setError(
+        requestError instanceof Error
+          ? requestError.message
+          : "Не удалось зарегистрироваться. Попробуйте ещё раз.",
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (
     <main className="form-page">
       <h1>Регистрация</h1>
-
-      <p className="demo-warning">
-        Данные не записываются в базу данных,
-        а пароль не сохраняется.
-      </p>
 
       <form className="auth-form" onSubmit={handleSubmit}>
         <label htmlFor="name">Имя</label>
@@ -96,7 +105,9 @@ export default function RegisterPage() {
 
         {error ? <p className="form-error">{error}</p> : null}
 
-        <button type="submit">Создать учетную запись</button>
+        <button type="submit" disabled={isSubmitting}>
+          {isSubmitting ? "Создаём аккаунт…" : "Создать учетную запись"}
+        </button>
       </form>
 
       <p>

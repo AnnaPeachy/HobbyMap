@@ -2,7 +2,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { Workshop } from "../../data/workshops";
+import type { WorkshopDTO } from "../../types/workshop-dto";
 
 // ЛР № 3: описываем типы API Яндекс Карт.
 type YandexPlacemark = {
@@ -46,8 +46,8 @@ declare global {
 }
 
 type PhotoMapProps = {
-  workshops: Workshop[];
-  onSelect: (workshop: Workshop) => void;
+  workshops: WorkshopDTO[];
+  onSelect: (workshop: WorkshopDTO) => void;
 };
 
 // ЛР № 3: экранируем текст перед вставкой в HTML балуна.

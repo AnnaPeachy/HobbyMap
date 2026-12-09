@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 // ЛР № 3: подключаем новую адаптивную навигацию.
 import BurgerMenu from "./ui/BurgerMenu/BurgerMenu";
-import DemoAuthProvider from "./providers/DemoAuthProvider";
+import AuthProvider from "./providers/AuthProvider";
 import "./globals.css";
 
 // Задаём заголовок и описание страницы для Metadata API.
@@ -23,10 +23,10 @@ export default function RootLayout({ children }: RootLayoutProps) {
  return (
  <html lang="ru">
  <body>
-    <DemoAuthProvider>
+    <AuthProvider>
     <BurgerMenu />
     {children}
-    </DemoAuthProvider>
+    </AuthProvider>
     </body>
  </html>
  );
