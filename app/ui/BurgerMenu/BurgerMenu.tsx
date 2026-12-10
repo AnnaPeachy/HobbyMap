@@ -16,7 +16,6 @@ import styles from "./styles.module.css";
 // ЛР № 3: разделы приложения.
 const links = [
   { href: "/start", label: "Главная" },
-  { href: "/catalog", label: "Каталог" },
   { href: "/gallery", label: "Галерея" },
   { href: "/about", label: "О проекте" },
   { href: "/cabinet", label: "Кабинет" },

@@ -11,9 +11,13 @@ type YandexPlacemark = {
   };
 };
 
+type YandexClusterer = {
+  add: (placemarks: YandexPlacemark[]) => void;
+};
+
 type YandexMapInstance = {
   geoObjects: {
-    add: (placemark: YandexPlacemark) => void;
+    add: (object: YandexPlacemark | YandexClusterer) => void;
   };
   // ЛР № 4: API карты пересчитывает отображение после изменения контейнера.
   container: {
@@ -36,6 +40,7 @@ type YandexMapsApi = {
     properties: Record<string, string>,
     options?: Record<string, unknown>
   ) => YandexPlacemark;
+  Clusterer: new (options?: Record<string, unknown>) => YandexClusterer;
 };
 
 // ЛР № 3: тип API Яндекс Карт для window.
@@ -58,6 +63,40 @@ function escapeHtml(value: string): string {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#039;");
+}
+
+function getMarkerPositions(workshops: WorkshopDTO[]) {
+  const groups = new Map<string, WorkshopDTO[]>();
+
+  for (const workshop of workshops) {
+    const key = `${workshop.latitude.toFixed(6)},${workshop.longitude.toFixed(6)}`;
+    const group = groups.get(key) ?? [];
+    group.push(workshop);
+    groups.set(key, group);
+  }
+
+  const positions = new Map<string, [number, number]>();
+  for (const group of groups.values()) {
+    group.forEach((workshop, index) => {
+      if (group.length === 1) {
+        positions.set(workshop.id, [workshop.latitude, workshop.longitude]);
+        return;
+      }
+
+      // Несколько учебных записей имеют одинаковые координаты: лёгкий
+      // круговой сдвиг только для отображения карты не меняет данные в БД.
+      const angle = (index / group.length) * Math.PI * 2;
+      const radius = 0.00032;
+      const latitudeRadians = (workshop.latitude * Math.PI) / 180;
+      positions.set(workshop.id, [
+        workshop.latitude + radius * Math.cos(angle),
+        workshop.longitude +
+          (radius * Math.sin(angle)) / Math.cos(latitudeRadians),
+      ]);
+    });
+  }
+
+  return positions;
 }
 
 export default function PhotoMap({
@@ -90,6 +129,7 @@ export default function PhotoMap({
     let script: HTMLScriptElement | null = null;
     let createdMap: YandexMapInstance | null = null;
     let resizeObserver: ResizeObserver | null = null;
+    const markerPositions = getMarkerPositions(workshops);
 
     // ЛР № 3: создаём карту и добавляем маркеры.
     const initializeMap = () => {
@@ -135,9 +175,11 @@ export default function PhotoMap({
             resizeObserver.observe(mapElementRef.current);
           }
 
-          workshops.forEach((workshop) => {
+          const placemarks = workshops.map((workshop) => {
+            const coordinates = markerPositions.get(workshop.id) ??
+              [workshop.latitude, workshop.longitude];
             const placemark = new readyApi.Placemark(
-              [workshop.latitude, workshop.longitude],
+              coordinates,
               {
                 hintContent: workshop.title,
                 balloonContent: `
@@ -155,13 +197,24 @@ export default function PhotoMap({
               }
             );
 
-            map.geoObjects.add(placemark);
-
             // ЛР № 3: открываем общее модальное окно по клику на маркер.
             placemark.events?.add("click", () => {
               onSelect(workshop);
             });
+
+            return placemark;
           });
+
+          // Яндекс Clusterer объединяет соседние маркеры и раскрывает их
+          // отдельными метками при увеличении масштаба карты.
+          const clusterer = new readyApi.Clusterer({
+            preset: "islands#invertedVioletClusterIcons",
+            groupByCoordinates: true,
+            clusterDisableClickZoom: false,
+            gridSize: 64,
+          });
+          clusterer.add(placemarks);
+          map.geoObjects.add(clusterer);
 
           if (!cancelled) {
             setStatus("ready");

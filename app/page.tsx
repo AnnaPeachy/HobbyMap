@@ -1,5 +1,6 @@
 // Формирует главную страницу HobbyMap из смысловых разделов
 // и переиспользуемых карточек основных функций приложения.
+import Image from "next/image";
 import Link from "next/link";
 import FeatureCard from "./ui/FeatureCard";
 
@@ -8,16 +9,34 @@ export default function HomePage() {
   // Возвращаем JSX-разметку, которую React выведет на странице.
   return (
     <main>
-      <header>
-        <p className="eyebrow">Учебный проект</p>
+      <section className="home-hero" aria-labelledby="home-title">
+        <header className="home-hero-copy">
+          <p className="eyebrow">Учебный проект</p>
 
-        <h1>HobbyMap</h1>
+          <h1 id="home-title">HobbyMap</h1>
 
-        <p>
-          HobbyMap помогает находить и пробовать новые творческие,
-          культурные и интеллектуальные занятия в городе.
-        </p>
-      </header>
+          <p>
+            HobbyMap помогает находить и пробовать новые творческие,
+            культурные и интеллектуальные занятия в городе.
+          </p>
+
+          {/* Главный переход ведёт к доступным мастер-классам галереи. */}
+          <Link className="home-hero-cta" href="/gallery">
+            Попробовать хобби
+          </Link>
+        </header>
+
+        <div className="home-hero-visual">
+          <Image
+            src="/images/main.png"
+            alt="Участница мастер-класса создаёт керамическую посуду"
+            width={1086}
+            height={1448}
+            priority
+            className="home-hero-image"
+          />
+        </div>
+      </section>
 
       <section aria-labelledby="problem-title">
         <h2 id="problem-title">Проблема</h2>
