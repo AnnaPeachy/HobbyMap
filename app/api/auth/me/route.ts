@@ -5,9 +5,14 @@ import { getCurrentUser } from "@/app/lib/current-user";
 
 // Обрабатываем GET-запрос проверки авторизации.
 export async function GET() {
-  // Проверяем сессию и получаем пользователя из базы.
-  const user = await getCurrentUser();
+  try {
+    const user = await getCurrentUser();
 
-  // Возвращаем безопасные данные пользователя.
-  return NextResponse.json({ user });
+    return NextResponse.json({ user });
+  } catch {
+    return NextResponse.json(
+      { errors: ["Внутренняя ошибка сервера"] },
+      { status: 500 },
+    );
+  }
 }

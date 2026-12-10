@@ -13,9 +13,18 @@ export const runtime = "nodejs";
 
 // Обрабатываем POST-запрос регистрации.
 export async function POST(request: Request) {
+  let body: unknown;
+
   try {
-    // Читаем непроверенное тело HTTP-запроса в формате JSON.
-    const body: unknown = await request.json();
+    body = await request.json();
+  } catch {
+    return NextResponse.json(
+      { errors: ["Некорректный формат JSON"] },
+      { status: 400 },
+    );
+  }
+
+  try {
 
     // Проверяем поля на сервере и нормализуем email.
     const validation = validateRegistration(body);
